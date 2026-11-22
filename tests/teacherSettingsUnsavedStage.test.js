@@ -26,15 +26,15 @@ test("teacher settings guards tax date changes before loading", () => {
   );
 });
 
-test("payment instructions compares all currencies, not just the selected one", () => {
+test("payment instructions track the selected account draft and allow discarding it", () => {
   const source = fs.readFileSync(
     "src/features/finance/components/TeacherPaymentInstructionsSection.jsx",
     "utf8",
   );
-
-  assert.match(source, /setSavedItems\(nextSavedItems\)/);
-  assert.match(source, /CURRENCIES\.some\(/);
-  assert.match(source, /savedItems\[code\]/);
+  assert.match(source, /JSON\.stringify\(item\) !== JSON\.stringify\(savedItem\)/);
+  assert.match(source, /onDirtyChange\?\.\(!loading && dirty\)/);
+  assert.match(source, /setSavedItem\(\{ \.\.\.item \}\)/);
+  assert.match(source, /accountManagement\.discard/);
 });
 test("password passes a dirty flag, not credentials", () => {
   const text = child("src/features/auth/components/ChangePasswordForm.jsx");

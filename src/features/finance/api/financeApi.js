@@ -58,7 +58,6 @@ export const getTeacherPaymentAccounts = async () =>
   supabase
     .from("payment_accounts")
     .select("id, name, provider, account_type, owner_type, currency, is_active")
-    .eq("is_active", true)
     .order("currency", { ascending: true })
     .order("name", { ascending: true });
 
@@ -321,6 +320,13 @@ export const createPaymentAccount = ({
     p_currency: currency,
     p_external_ref: null,
     p_owner_type: ownerType,
+  });
+
+export const managePaymentAccount = ({ accountId, name, isActive }) =>
+  supabase.rpc("manage_my_payment_account", {
+    p_account_id: accountId,
+    p_name: name,
+    p_is_active: isActive,
   });
 
 export const updatePaymentAccountClassification = ({

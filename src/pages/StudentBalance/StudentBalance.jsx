@@ -87,8 +87,8 @@ const StudentBalance = () => {
             ) : (
               <div className={styles.instructionsGrid}>
                 {instructions.map((item) => (
-                  <article key={item.currency} className={styles.instruction}>
-                    <h3>{t("studentBalance.forCurrency", { currency: item.currency })}</h3>
+                  <article key={item.id} className={styles.instruction}>
+                    <h3>{item.display_name || t("studentBalance.forCurrency", { currency: item.currency })} · {item.currency}</h3>
                     <dl className={styles.details}>
                       {[
                         ["recipient", item.recipient_name],

@@ -16,6 +16,7 @@ import {
   getMyTaxParameters,
   getMyTaxProfiles,
   getTeacherPaymentAccounts,
+  managePaymentAccount,
   setMyTaxParameters,
   setMyTaxProfile,
 } from "../../features/finance/api/financeApi";
@@ -164,6 +165,9 @@ const TeacherSettingsContent = ({ onDiscard }) => {
 
   const [paymentAccounts, setPaymentAccounts] = useState([]);
   const [accountName, setAccountName] = useState("");
+  const [editingAccountId, setEditingAccountId] = useState(null);
+  const [editingAccountName, setEditingAccountName] = useState("");
+  const [accountsRevision, setAccountsRevision] = useState(0);
   const [accountCurrency, setAccountCurrency] = useState("UAH");
   const [accountOwnerType, setAccountOwnerType] = useState("personal");
   const [accountType, setAccountType] = useState("card");
@@ -218,6 +222,10 @@ const TeacherSettingsContent = ({ onDiscard }) => {
     accountOwnerType,
     accountType,
   });
+  // Keep inline account renames protected by the shared unsaved-changes guard.
+  const editingAccount = paymentAccounts.find(a => a.id === editingAccountId);
+  const accountEditDirty = Boolean(editingAccount && editingAccountName !== editingAccount.name);
+  useEffect(() => { setFormDirty("accountEdit", accountEditDirty); }, [setFormDirty, accountEditDirty]);
   useEffect(() => {
     if (loading) return;
     for (const [id, value] of Object.entries({
@@ -734,6 +742,27 @@ const TeacherSettingsContent = ({ onDiscard }) => {
     }
   };
 
+  const refreshAccounts = async () => {
+    const result = await getTeacherPaymentAccounts();
+    if (result.error) throw result.error;
+    setPaymentAccounts(result.data ?? []);
+    setAccountsRevision(n => n + 1);
+  };
+
+  const handleAccountManage = async (account, isActive, name = account.name) => {
+    try {
+      setAccountSaving(true);
+      const result = await managePaymentAccount({ accountId: account.id, name: name.trim(), isActive });
+      if (result.error) throw result.error;
+      await refreshAccounts();
+      setEditingAccountId(null);
+      toast.success(t("accountManagement.updated"));
+    } catch (cause) {
+      console.error("Manage payment account error:", cause);
+      toast.error(t("accountManagement.updateFailed"));
+    } finally { setAccountSaving(false); }
+  };
+
   const handleAccountSubmit = async (event) => {
     event.preventDefault();
     setAccountError("");
@@ -744,7 +773,7 @@ const TeacherSettingsContent = ({ onDiscard }) => {
       return;
     }
 
-    const provider = resolvedAccountType === "cash" ? "manual" : "monobank";
+    const provider = resolvedAccountType === "cash" ? "manual" : "bank";
 
     try {
       setAccountSaving(true);
@@ -757,10 +786,7 @@ const TeacherSettingsContent = ({ onDiscard }) => {
       });
       if (result.error) throw result.error;
 
-      const accountsResult = await getTeacherPaymentAccounts();
-      if (accountsResult.error) throw accountsResult.error;
-
-      setPaymentAccounts(accountsResult.data ?? []);
+      await refreshAccounts();
       baselines.current.account = JSON.stringify({
         accountName: "",
         accountCurrency,
@@ -1477,12 +1503,34 @@ const TeacherSettingsContent = ({ onDiscard }) => {
                 {paymentAccounts.map((account) => (
                   <div key={account.id} className={styles.accountItem}>
                     <div>
-                      <strong>{account.name}</strong>
+                      {editingAccountId === account.id ? (
+                        <input aria-label={t("accountManagement.rename")} maxLength={100} value={editingAccountName}
+                          onChange={e => setEditingAccountName(e.target.value)} disabled={accountSaving} />
+                      ) : <strong>{account.name}</strong>}
                       <small>
                         {account.currency} ·{" "}
                         {formatAccountOwner(account.owner_type, t)} ·{" "}
-                        {formatAccountType(account.account_type, t)}
+                        {formatAccountType(account.account_type, t)} ·{" "}
+                        {account.is_active ? t("accountManagement.active") : t("accountManagement.archived")}
                       </small>
+                    </div>
+                    <div className={styles.accountActions}>
+                      {editingAccountId === account.id ? <>
+                        <button type="button" disabled={accountSaving || !editingAccountName.trim()}
+                          onClick={() => handleAccountManage(account, account.is_active, editingAccountName)}>
+                          {t("accountManagement.save")}
+                        </button>
+                        <button type="button" disabled={accountSaving} onClick={() => setEditingAccountId(null)}>
+                          {t("accountManagement.cancel")}
+                        </button>
+                      </> : <>
+                        <button type="button" disabled={accountSaving} onClick={() => {
+                          setEditingAccountId(account.id); setEditingAccountName(account.name);
+                        }}>{t("accountManagement.rename")}</button>
+                        <button type="button" disabled={accountSaving} onClick={() =>
+                          handleAccountManage(account, !account.is_active)
+                        }>{account.is_active ? t("accountManagement.archive") : t("accountManagement.restore")}</button>
+                      </>}
                     </div>
                   </div>
                 ))}
@@ -1581,6 +1629,7 @@ const TeacherSettingsContent = ({ onDiscard }) => {
             </form>
           </section>
           <TeacherPaymentInstructionsSection
+            accountsRevision={accountsRevision}
             onDirtyChange={(dirty) =>
               setFormDirty("paymentInstructions", dirty)
             }
