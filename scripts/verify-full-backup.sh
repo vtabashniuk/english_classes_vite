@@ -169,7 +169,7 @@ done
 
 # S0.7 tables are mandatory only for an archive captured after the foundation
 # migration. Old verified V2 recovery packages remain verifiable.
-S07_MIGRATION_VERSION="$(jq -er '.migrations.latest_version | tostring' "$BACKUP_DIR/manifest.json")"
+S07_MIGRATION_VERSION="$(jq -er '.migrations.latest_version | tostring | select(test("^[0-9]{14}$"))' "$BACKUP_DIR/manifest.json")"
 if [[ "$S07_MIGRATION_VERSION" > "20261227229999" ]]; then
     for group_table in lesson_groups group_memberships group_rate_versions group_rate_tiers lesson_participants student_lesson_reservations group_settlement_revisions group_settlement_items student_group_finance_references; do
         grep -E "TABLE DATA public ${group_table}([[:space:]]|$)" "$VERIFY_DIR/archive_contents.txt" >/dev/null \
