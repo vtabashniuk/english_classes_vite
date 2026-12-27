@@ -32,11 +32,18 @@ INSERT INTO public.teacher_students (teacher_id, student_id, is_active) VALUES
 ('93000000-0000-4000-8000-000000000001', '93000000-0000-4000-8000-000000000003', true),
 ('93000000-0000-4000-8000-000000000002', '93000000-0000-4000-8000-000000000004', true);
 
+-- New schema requires an explicit account per published instruction.
+INSERT INTO public.payment_accounts
+ (id, teacher_id, name, provider, account_type, currency, owner_type) VALUES
+('93100000-0000-4000-8000-000000000001','93000000-0000-4000-8000-000000000001','Test A UAH','bank','bank_account','UAH','pe'),
+('93100000-0000-4000-8000-000000000002','93000000-0000-4000-8000-000000000001','Test A EUR','bank','bank_account','EUR','pe'),
+('93100000-0000-4000-8000-000000000003','93000000-0000-4000-8000-000000000002','Test B UAH','bank','bank_account','UAH','pe');
+
 INSERT INTO public.teacher_payment_instructions
- (teacher_id, currency, recipient_name, is_published) VALUES
-('93000000-0000-4000-8000-000000000001','UAH','Teacher A published',true),
-('93000000-0000-4000-8000-000000000001','EUR','Teacher A private',false),
-('93000000-0000-4000-8000-000000000002','UAH','Teacher B published',true);
+ (teacher_id, payment_account_id, currency, recipient_name, is_published) VALUES
+('93000000-0000-4000-8000-000000000001','93100000-0000-4000-8000-000000000001','UAH','Teacher A published',true),
+('93000000-0000-4000-8000-000000000001','93100000-0000-4000-8000-000000000002','EUR','Teacher A private',false),
+('93000000-0000-4000-8000-000000000002','93100000-0000-4000-8000-000000000003','UAH','Teacher B published',true);
 
 SELECT ok((SELECT count(*)=3 FROM public.teacher_payment_instructions),
           'Fixture creates three per-teacher/currency rows');

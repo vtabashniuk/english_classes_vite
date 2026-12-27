@@ -11,7 +11,10 @@
     "build": "vite build",
     "preview": "vite preview",
     "lint": "eslint .",
-    "check:architecture": "node scripts/check-architecture.mjs"
+    "check:architecture": "node scripts/check-architecture.mjs",
+    "backup:db": "./scripts/backup-public-db.sh",
+    "backup:full": "./scripts/backup-full-db.sh",
+    "backup:verify": "./scripts/verify-full-backup.sh"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.110.8",
