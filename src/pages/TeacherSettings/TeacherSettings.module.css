@@ -175,7 +175,7 @@
 }
 
 .scheduledText,
-.accountItem > div {
+.accountDetails {
   display: grid;
   gap: 0.2rem;
 }
@@ -365,6 +365,21 @@
 .profileHelp { color: var(--color-text-secondary); margin: 0; }
 .profileEmail { color: var(--color-text-primary); margin: 0; overflow-wrap: anywhere; }
 
-.accountActions { display: flex; flex-wrap: wrap; gap: .4rem; }
-.accountActions button { cursor: pointer; border: 1px solid var(--color-border); border-radius: var(--border-radius); padding: .4rem .65rem; color: var(--color-text-primary); background: var(--color-surface); }
-.accountActions button:disabled { opacity: .5; cursor: not-allowed; }
+.accountDetails {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.accountActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}
+
+@media (max-width: 700px) {
+  .accountActions {
+    justify-content: flex-start;
+  }
+}

@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useAuth } from "../../../context/useAuth";
+import Button from "../../../components/common/ui/Button/Button";
+import useToast from "../../../shared/toast/useToast";
 import { getTeacherPaymentAccounts } from "../api/financeApi";
 import { getMyTeacherPaymentInstructions, saveTeacherPaymentInstructions } from "../api/paymentInstructionsApi";
 import styles from "./TeacherPaymentInstructionsSection.module.css";
@@ -20,6 +22,7 @@ const validHttps = (value) => !value || /^https:\/\/[^\s/]+(?:\/[^\s]*)?$/i.test
 const TeacherPaymentInstructionsSection = ({ onDirtyChange, accountsRevision = 0 }) => {
   const { t } = useTranslation();
   const { user } = useAuth();
+  const toast = useToast();
   const [accounts, setAccounts] = useState([]);
   const [rows, setRows] = useState([]);
   const [selectedId, setSelectedId] = useState("");
@@ -29,7 +32,6 @@ const TeacherPaymentInstructionsSection = ({ onDirtyChange, accountsRevision = 0
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
-  const [notice, setNotice] = useState("");
 
   useEffect(() => {
     if (!user?.id) return undefined;
@@ -55,7 +57,7 @@ const TeacherPaymentInstructionsSection = ({ onDirtyChange, accountsRevision = 0
   useEffect(() => { onDirtyChange?.(!loading && dirty); }, [onDirtyChange, loading, dirty]);
 
   const selectAccount = (id) => {
-    setSelectedId(id); setLegacyId(""); setError(""); setNotice("");
+    setSelectedId(id); setLegacyId(""); setError("");
     const row = rows.find(r => r.payment_account_id === id);
     const next = row ? fromRow(row) : blank();
     setItem(next); setSavedItem(next);
@@ -67,11 +69,11 @@ const TeacherPaymentInstructionsSection = ({ onDirtyChange, accountsRevision = 0
     // Legacy is always a draft; publication requires explicit teacher action.
     next.isPublished = false;
     setItem(next); setSavedItem(next);
-    setError(""); setNotice("");
+    setError("");
   };
-  const edit = (key, value) => { setNotice(""); setItem(old => ({ ...old, [key]: value })); };
+  const edit = (key, value) => { setItem(old => ({ ...old, [key]: value })); };
   const save = async (event) => {
-    event.preventDefault(); setError(""); setNotice("");
+    event.preventDefault(); setError("");
     if (!selected) return;
     if (!validHttps(item.paymentUrl.trim()) || !validHttps(item.qrImageUrl.trim())) {
       setError(t("paymentInstructions.invalidUrl")); return;
@@ -81,7 +83,8 @@ const TeacherPaymentInstructionsSection = ({ onDirtyChange, accountsRevision = 0
       const { data, error: saveError } = await saveTeacherPaymentInstructions(user.id, selected, item, legacyId || null);
       if (saveError) throw saveError;
       setRows(old => [...old.filter(r => r.id !== data.id && r.payment_account_id !== selected.id), data]);
-      setLegacyId(""); setSavedItem({ ...item }); setNotice(t("paymentInstructions.saved"));
+      setLegacyId(""); setSavedItem({ ...item });
+      toast.success(t("paymentInstructions.saved"));
     } catch (cause) {
       console.error("Payment instructions save error:", cause);
       setError(t("paymentInstructions.saveError"));
@@ -115,10 +118,6 @@ const TeacherPaymentInstructionsSection = ({ onDirtyChange, accountsRevision = 0
             </label>
           )}
           {selected && <>
-            {dirty && <button type="button" disabled={saving} onClick={() => {
-              setLegacyId(""); const next = linkedRow ? fromRow(linkedRow) : blank();
-              setItem(next); setSavedItem(next); setNotice(""); setError("");
-            }}>{t("accountManagement.discard")}</button>}
             {fields.map(([key, label]) => (
               <label key={key}>{t(`paymentInstructions.${label}`)}
                 <input type={key.endsWith("Url") ? "url" : "text"} maxLength={key === "paymentPurpose" ? 250 : key.endsWith("Url") ? 1000 : 200}
@@ -133,12 +132,24 @@ const TeacherPaymentInstructionsSection = ({ onDirtyChange, accountsRevision = 0
               {t("paymentInstructions.publish")}
             </label>
             <p className={styles.hint}>{t("paymentInstructions.qrHelp")}</p>
-            <button type="submit" disabled={saving || (!dirty && Boolean(linkedRow))}>
-              {saving ? t("paymentInstructions.saving") : t("paymentInstructions.save")}
-            </button>
+            <div className={styles.formActions}>
+              {dirty && (
+                <Button type="button" variant="secondary" disabled={saving} onClick={() => {
+                  setLegacyId("");
+                  const next = linkedRow ? fromRow(linkedRow) : blank();
+                  setItem(next);
+                  setSavedItem(next);
+                  setError("");
+                }}>
+                  {t("accountManagement.discard")}
+                </Button>
+              )}
+              <Button type="submit" variant="primary" disabled={saving || (!dirty && Boolean(linkedRow))}>
+                {saving ? t("paymentInstructions.saving") : t("paymentInstructions.save")}
+              </Button>
+            </div>
           </>}
           {error && <p role="alert" className={styles.error}>{error}</p>}
-          {notice && <p role="status" className={styles.notice}>{notice}</p>}
         </form>
       )}
     </section>

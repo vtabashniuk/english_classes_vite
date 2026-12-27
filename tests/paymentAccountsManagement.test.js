@@ -32,3 +32,64 @@ test("accounts are individually renamed archived and restored without classifica
   assert.match(finance, /\.select\("id, name, provider, account_type, owner_type, currency, is_active"\)/);
   assert.doesNotMatch(sql, /(?:update|delete from|truncate)\s+public\.(?:payments|student_finance_transactions|payment_tax_accruals)\b/i);
 });
+
+test("payment account and instruction UI translation keys exist in every supported locale", () => {
+  const settings = read("../src/pages/TeacherSettings/TeacherSettings.jsx");
+  const keys = new Set(
+    [...(ui + settings).matchAll(/\bt\("(accountManagement|paymentInstructions)\.([^"]+)"\)/g)]
+      .map(([, namespace, key]) => namespace + "." + key),
+  );
+  // The form field labels use a dynamic translation key.
+  for (const key of ["publicName", "recipient", "iban", "bank", "purpose", "paymentUrl", "qrImageUrl"]) {
+    keys.add("paymentInstructions." + key);
+  }
+  assert.ok(keys.has("accountManagement.discard"));
+  for (const locale of ["ua", "en", "ru"]) {
+    const dictionary = JSON.parse(read(`../src/locales/${locale}/translation.json`));
+    for (const fullKey of keys) {
+      const [namespace, key] = fullKey.split(".");
+      const value = dictionary[namespace]?.[key];
+      assert.ok(typeof value === "string" && value.trim() && value !== fullKey,
+        `${locale}: missing translation for ${fullKey}`);
+    }
+  }
+});
+
+test("saving payment instructions uses the shared success toast instead of persistent inline notice", () => {
+  assert.match(ui, /const toast = useToast\(\)/);
+  assert.match(ui, /toast\.success\(t\("paymentInstructions\.saved"\)\)/);
+  assert.doesNotMatch(ui, /setNotice|styles\.notice/);
+  assert.doesNotMatch(read("../src/features/finance/components/TeacherPaymentInstructionsSection.module.css"), /\.notice\s*\{/);
+});
+
+test("payment account and instruction actions use shared button variants", () => {
+  const settings = read("../src/pages/TeacherSettings/TeacherSettings.jsx");
+  const accountActions = settings.slice(
+    settings.indexOf('<div className={styles.accountActions}>'),
+    settings.indexOf('</div>', settings.indexOf('<div className={styles.accountActions}>')),
+  );
+  assert.match(settings, /import Button from "\.\.\/\.\.\/components\/common\/ui\/Button\/Button"/);
+  assert.match(accountActions, /<Button type="button" variant="primary"/);
+  assert.match(accountActions, /<Button type="button" variant="secondary"/);
+  assert.match(accountActions, /variant=\{account\.is_active \? "warning" : "success"\}/);
+  assert.doesNotMatch(accountActions, /<button\b/);
+  assert.match(ui, /<Button type="button" variant="secondary"/);
+  assert.match(ui, /<Button type="submit" variant="primary"/);
+  assert.doesNotMatch(read("../src/pages/TeacherSettings/TeacherSettings.module.css"), /\.accountActions button/);
+  assert.doesNotMatch(read("../src/features/finance/components/TeacherPaymentInstructionsSection.module.css"), /\.form button/);
+});
+
+test("discard and save are adjacent in the form footer after all payment instruction fields", () => {
+  const start = ui.indexOf('<div className={styles.formActions}>');
+  const end = ui.indexOf('</div>', start);
+  assert.ok(start > ui.indexOf('paymentInstructions.qrHelp'));
+  assert.ok(end > start);
+  const actions = ui.slice(start, end);
+  const discard = actions.indexOf('t("accountManagement.discard")');
+  const save = actions.indexOf('t("paymentInstructions.save")');
+  assert.ok(discard >= 0 && save > discard);
+  assert.match(actions, /\{dirty && \(/);
+  assert.match(actions, /<Button type="button" variant="secondary" disabled=\{saving\}/);
+  assert.match(actions, /<Button type="submit" variant="primary" disabled=\{saving \|\| \(!dirty && Boolean\(linkedRow\)\)\}/);
+  assert.ok(!ui.slice(0, start).includes('t("accountManagement.discard")'));
+});

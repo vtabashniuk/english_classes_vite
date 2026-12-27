@@ -57,6 +57,7 @@ import ChangePasswordForm from "../../features/auth/components/ChangePasswordFor
 import useUnsavedChangesGuard from "../../shared/unsavedChanges/useUnsavedChangesGuard";
 import UnsavedChangesDialog from "../../shared/unsavedChanges/UnsavedChangesDialog";
 import ConfirmDialog from "../../shared/dialog/ConfirmDialog";
+import Button from "../../components/common/ui/Button/Button";
 
 import styles from "./TeacherSettings.module.css";
 
@@ -1502,7 +1503,7 @@ const TeacherSettingsContent = ({ onDiscard }) => {
               <div className={styles.accountList}>
                 {paymentAccounts.map((account) => (
                   <div key={account.id} className={styles.accountItem}>
-                    <div>
+                    <div className={styles.accountDetails}>
                       {editingAccountId === account.id ? (
                         <input aria-label={t("accountManagement.rename")} maxLength={100} value={editingAccountName}
                           onChange={e => setEditingAccountName(e.target.value)} disabled={accountSaving} />
@@ -1516,20 +1517,20 @@ const TeacherSettingsContent = ({ onDiscard }) => {
                     </div>
                     <div className={styles.accountActions}>
                       {editingAccountId === account.id ? <>
-                        <button type="button" disabled={accountSaving || !editingAccountName.trim()}
+                        <Button type="button" variant="primary" disabled={accountSaving || !editingAccountName.trim()}
                           onClick={() => handleAccountManage(account, account.is_active, editingAccountName)}>
                           {t("accountManagement.save")}
-                        </button>
-                        <button type="button" disabled={accountSaving} onClick={() => setEditingAccountId(null)}>
+                        </Button>
+                        <Button type="button" variant="secondary" disabled={accountSaving} onClick={() => setEditingAccountId(null)}>
                           {t("accountManagement.cancel")}
-                        </button>
+                        </Button>
                       </> : <>
-                        <button type="button" disabled={accountSaving} onClick={() => {
+                        <Button type="button" variant="secondary" disabled={accountSaving} onClick={() => {
                           setEditingAccountId(account.id); setEditingAccountName(account.name);
-                        }}>{t("accountManagement.rename")}</button>
-                        <button type="button" disabled={accountSaving} onClick={() =>
+                        }}>{t("accountManagement.rename")}</Button>
+                        <Button type="button" variant={account.is_active ? "warning" : "success"} disabled={accountSaving} onClick={() =>
                           handleAccountManage(account, !account.is_active)
-                        }>{account.is_active ? t("accountManagement.archive") : t("accountManagement.restore")}</button>
+                        }>{account.is_active ? t("accountManagement.archive") : t("accountManagement.restore")}</Button>
                       </>}
                     </div>
                   </div>
