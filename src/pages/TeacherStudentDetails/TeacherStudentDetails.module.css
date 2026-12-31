@@ -1179,3 +1179,7 @@
     grid-template-columns: 1fr;
   }
 }
+
+.groupMembershipCard {
+  grid-column: 1 / -1;
+}

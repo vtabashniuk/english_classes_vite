@@ -186,6 +186,10 @@ const Notifications = () => {
       count: notification.data?.count ?? 0,
       dueDate: notification.data?.dueDate ? formatCalendarDate(notification.data.dueDate) : "—",
       materialTitle: notification.data?.materialTitle || "—",
+      groupStandardAmount: notification.data?.standardMinor != null && notification.data?.currency
+        ? formatFinanceMoney(notification.data.standardMinor, notification.data.currency, language) : "—",
+      groupSettlementAmount: notification.data?.amountMinor != null && notification.data?.currency
+        ? formatFinanceMoney(notification.data.amountMinor, notification.data.currency, language) : "—",
       rateAmount: formatRateAmount(notification.data?.newAmountMinor),
       rateCurrency: notification.data?.newCurrency || "—",
       effectiveDate: formatCalendarDate(notification.data?.effectiveFrom),

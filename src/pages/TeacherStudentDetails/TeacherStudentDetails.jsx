@@ -14,6 +14,7 @@ import {
   setStudentLessonRate,
   transferManualStudentPayment,
 } from "../../features/finance/api/financeApi";
+import { parseMoneyInputToMinor, minorToMoneyInputValue as minorToPaymentInputValue } from "../../features/finance/lib/moneyInput";
 import { sortFinanceOperationsNewestFirst } from "../../features/finance/lib/financeSort";
 import { getStudentBalanceDisplay } from "../../features/finance/lib/studentBalance";
 import PaginationControls from "../../shared/pagination/PaginationControls";
@@ -41,6 +42,7 @@ import { getIntlLocale } from "../../utils/getIntlLocale";
 import { formatFinanceMoney } from "../../utils/formatFinanceMoney";
 import LessonTeacherNote from "../../features/lessons/components/LessonTeacherNote/LessonTeacherNote";
 import TeacherStudentAssignmentsSection from "../../features/assignments/components/TeacherStudentAssignmentsSection/TeacherStudentAssignmentsSection";
+import StudentGroupMemberships from "../../features/groups/components/StudentGroupMemberships";
 import StudentMaterialAccess from "../../features/materials/components/StudentMaterialAccess/StudentMaterialAccess";
 import { getMeetingProviderLabel } from "../../features/lessons/lib/meetingProvider";
 import {
@@ -1427,7 +1429,7 @@ const TeacherStudentDetails = () => {
               <div className={styles.rateStatusList}>
                 {financeOverview?.currentRate ? (
                   <div className={styles.rateStatus}>
-                    <span>{t("teacherStudentDetails.finance.currentRate")}</span>
+                    <span>{t("groups.currentIndividualRate")}</span>
                     <strong>
                       {formatMoney(
                         financeOverview.currentRate.amount_minor,
@@ -1444,7 +1446,7 @@ const TeacherStudentDetails = () => {
                   </div>
                 ) : (
                   <p className={styles.rateMeta}>
-                    {t("teacherStudentDetails.finance.rateNotSet")}
+                    {t("groups.individualRateNotSet")}
                   </p>
                 )}
 
@@ -1512,7 +1514,7 @@ const TeacherStudentDetails = () => {
                   </label>
 
                   <label className={styles.field}>
-                    <span>{t("teacherStudentDetails.finance.lessonRate")}</span>
+                    <span>{t("groups.individualRate")}</span>
                     <div className={styles.moneyInputWrap}>
                       <input
                         type="text"
@@ -1587,6 +1589,10 @@ const TeacherStudentDetails = () => {
               </div>
             </>
           )}
+        </article>
+
+        <article className={`${styles.card} ${styles.groupMembershipCard}`}>
+          <StudentGroupMemberships studentId={studentId} learningStatus={lifecycle?.learning_status} />
         </article>
 
         <article className={`${styles.card} ${styles.financeActivityCard}`}>
@@ -2448,14 +2454,6 @@ const minorToInputValue = (amountMinor) => {
   return Number.isInteger(amount) ? String(amount) : "";
 };
 
-const minorToPaymentInputValue = (amountMinor) => {
-  const amount = Number(amountMinor) / MINOR_UNIT_FACTOR;
-
-  return Number.isInteger(amount)
-    ? String(amount)
-    : amount.toFixed(2).replace(".", ",");
-};
-
 const sanitizePositiveIntegerInput = (value) => value.replace(/\D/g, "");
 
 const sanitizeMoneyInput = (value) => {
@@ -2469,18 +2467,6 @@ const sanitizeMoneyInput = (value) => {
 };
 
 const isPositiveIntegerInput = (value) => /^[1-9]\d*$/.test(value);
-
-const parseMoneyInputToMinor = (value) => {
-  const normalized = value.trim().replace(",", ".");
-
-  if (!/^\d+(?:\.\d{1,2})?$/.test(normalized)) return null;
-
-  const [whole, fraction = ""] = normalized.split(".");
-  const amountMinor =
-    Number(whole) * MINOR_UNIT_FACTOR + Number(fraction.padEnd(2, "0"));
-
-  return Number.isSafeInteger(amountMinor) ? amountMinor : null;
-};
 
 const getLocalDateString = () => {
   const now = new Date();

@@ -56,6 +56,10 @@ const DashboardSidebar = ({ isOpen = false, onClose = () => {} }) => {
       labelKey: "dashboardNav.students",
     },
     {
+      to: "/teacher-dashboard/groups",
+      labelKey: "dashboardNav.groups",
+    },
+    {
       to: "/teacher-dashboard/requests",
       labelKey: "dashboardNav.requests",
     },

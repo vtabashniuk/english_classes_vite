@@ -26,6 +26,7 @@ const TeacherDashboard = lazy(() => import("./pages/TeacherDashboard/TeacherDash
 const TeacherSettings = lazy(() => import("./pages/TeacherSettings/TeacherSettings"));
 const TeacherFinance = lazy(() => import("./pages/TeacherFinance/TeacherFinance"));
 const TeacherSchedule = lazy(() => import("./pages/TeacherSchedule/TeacherSchedule"));
+const TeacherGroups = lazy(() => import("./pages/TeacherGroups/TeacherGroups"));
 const TeacherStudents = lazy(() => import("./pages/TeacherStudents/TeacherStudents"));
 const TeacherStudentDetails = lazy(() => import("./pages/TeacherStudentDetails/TeacherStudentDetails"));
 const TeacherRequests = lazy(() => import("./pages/TeacherRequests/TeacherRequests"));
@@ -162,6 +163,10 @@ const router = createBrowserRouter([
       {
         path: "students",
         element: showPage(TeacherStudents),
+      },
+      {
+        path: "groups",
+        element: showPage(TeacherGroups),
       },
       {
         path: "students/:studentId",

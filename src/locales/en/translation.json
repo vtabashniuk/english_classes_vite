@@ -1350,6 +1350,7 @@
     "optionsLabel": "Available languages"
   },
   "dashboardNav": {
+    "groups": "Groups",
     "ariaLabel": "Dashboard navigation",
     "overview": "Overview",
     "profile": "Profile",
@@ -1369,6 +1370,52 @@
     "pendingRequests": "There are requests awaiting a decision"
   },
   "notifications": {
+    "group": {
+      "membershipEndChanged": {
+        "title": "Group membership end changed",
+        "body": "Your group membership is now scheduled to end on {{effectiveDate}} (exclusive)."
+      },
+      "membershipEndCancelled": {
+        "title": "Group membership termination cancelled",
+        "body": "The scheduled termination of your group membership has been cancelled."
+      },
+      "membership": {
+        "title": "Group membership updated",
+        "body": "Your group membership has changed effective {{effectiveDate}}."
+      },
+      "rateChanged": {
+        "title": "Group rate changed",
+        "body": "The standard group rate changes from {{effectiveDate}}: {{groupStandardAmount}} per person."
+      },
+      "scheduled": {
+        "title": "Group lesson scheduled",
+        "body": "A group lesson is scheduled for {{date}}, {{time}}."
+      },
+      "moved": {
+        "title": "Group lesson moved",
+        "body": "The group lesson has moved to {{date}}, {{time}}."
+      },
+      "optOut": {
+        "title": "Group participation declined",
+        "body": "A participant declined their group lesson attendance."
+      },
+      "settled": {
+        "title": "Group lesson updated",
+        "body": "Your group lesson charge after settlement is {{groupSettlementAmount}}."
+      },
+      "generationSkipped": {
+        "title": "Group lesson not generated",
+        "body": "A recurring group lesson could not be generated. Review the schedule."
+      },
+      "resumeConflict": {
+        "title": "Group participation conflict",
+        "body": "A resumed participant has a calendar conflict. Review the group lesson."
+      },
+      "outcomeRequired": {
+        "title": "Group lesson outcome required",
+        "body": "A group lesson has ended. Record attendance and finalize its result."
+      }
+    },
     "title": "Notifications",
     "description": "System notifications about changes to lessons, requests, materials, and rates.",
     "timezone": "Time zone",
@@ -2242,5 +2289,105 @@
     "description": "You have unsaved settings. Continuing will discard these changes.",
     "stay": "Stay",
     "leave": "Leave without saving"
+  },
+  "groups": {
+    "changeEnd": "Change scheduled end",
+    "scheduledEnd": "Scheduled end (exclusive): {{date}}",
+    "cancelScheduledEnd": "Cancel scheduled termination (no end date)",
+    "newEndDate": "New end date (exclusive; teacher’s time zone)",
+    "changeEndHint": "Only future participation is recalculated. Previous lesson records remain unchanged. Other memberships and calendar conflicts may prevent extension.",
+    "studentCardTitle": "Groups and group rates",
+    "manageGroups": "Manage groups",
+    "studentRateHint": "Group rates are per participant and are independent of the individual lesson rate. Final group charges depend on the lesson tariff snapshot and actual attendance.",
+    "noStudentGroups": "This student has no group memberships.",
+    "unavailableGroup": "Group unavailable",
+    "rateAtDate": "Group tariff as of {{date}}",
+    "noApplicableRate": "No group rate is set for the relevant membership date.",
+    "currentIndividualRate": "Current individual lesson rate",
+    "individualRateNotSet": "Individual lesson rate is not set.",
+    "individualRate": "Individual lesson rate",
+    "title": "Groups",
+    "create": "Create group",
+    "active": "Active",
+    "archived": "Archived",
+    "noGroups": "No groups in this list.",
+    "selectGroup": "Select a group to manage its members and rates.",
+    "loading": "Loading…",
+    "retry": "Retry",
+    "edit": "Edit details",
+    "archive": "Archive group",
+    "restore": "Restore group",
+    "archiveWarning": "Archiving cancels future scheduled group lessons and stops recurring series. History is preserved.",
+    "restoreWarning": "Restore this group? Cancelled lessons and stopped series will not restart automatically.",
+    "members": "Membership history",
+    "addMember": "Add member",
+    "endMembership": "End membership",
+    "noMembers": "No membership records yet.",
+    "student": "Student",
+    "chooseStudent": "Select a student",
+    "unavailableStudent": "Student unavailable",
+    "rates": "Rate history",
+    "newRate": "New rate version",
+    "noRates": "No rate versions yet.",
+    "standardRate": "Standard rate per person",
+    "currency": "Currency",
+    "chooseCurrency": "Select currency",
+    "presentCount": "Number present",
+    "ratePerPerson": "Rate per person",
+    "addTier": "Add attendance-dependent rate",
+    "removeTier": "Remove",
+    "tierLabel": "Present: {{count}} — {{amount}} per person",
+    "rateHint": "Optional rates apply to an exact number of attendees. Otherwise the standard rate applies. All amounts are per person; past lessons retain their tariff.",
+    "name": "Group name",
+    "description": "Description (optional)",
+    "effectiveFrom": "Effective date (teacher’s time zone)",
+    "dateRange": "From {{from}} · Until (exclusive): {{to}}",
+    "openEnded": "No end date",
+    "joinHint": "The member joins on the selected date. Existing past participation is unchanged.",
+    "leaveHint": "Membership ends before the selected date. Earlier attendance is preserved.",
+    "save": "Save",
+    "saving": "Saving…",
+    "cancel": "Cancel",
+    "saved": "Group changes saved.",
+    "unsavedTitle": "Unsaved changes",
+    "unsavedBody": "Discard unsaved group changes?",
+    "discard": "Discard changes",
+    "stay": "Keep editing",
+    "previous": "Previous",
+    "next": "Next",
+    "page": "Page {{page}} of {{count}}",
+    "editor": {
+      "changeEnd": "Change scheduled end",
+      "create": "Create group",
+      "edit": "Edit group",
+      "join": "Add member",
+      "leave": "End membership",
+      "rate": "New rate version"
+    },
+    "state": {
+      "current": "Current",
+      "future": "Scheduled",
+      "ended": "Historical"
+    },
+    "errors": {
+      "endStale": "The scheduled end has changed. Close this form and reload the group before editing again.",
+      "endNotEditable": "Only a membership with a future scheduled end can be corrected. For ended memberships, create a new membership.",
+      "notFound": "Group not found.",
+      "archivedGroup": "Restore the group before making this change.",
+      "datePast": "Select a valid effective date within the applicable period, not in the past.",
+      "membershipNotFound": "Membership not found on the selected date.",
+      "studentNotFound": "The student is unavailable for this group.",
+      "invalidTier": "Enter a positive rate (up to two decimal places) and an attendance count from 1 to 500.",
+      "invalidRate": "Select a currency and enter a positive valid standard rate (up to two decimal places).",
+      "duplicateTier": "Each attendance count may be used only once.",
+      "duplicateName": "An active group already has this name.",
+      "overlap": "The membership or time period overlaps an existing record.",
+      "unfinalized": "Resolve past group lessons before archiving.",
+      "conflict": "This change conflicts with an existing calendar event.",
+      "forbidden": "You do not have permission to manage this group.",
+      "requestFailed": "Could not complete the group request. Please retry.",
+      "invalidName": "Enter a group name (1–100 characters); description must not exceed 2000 characters.",
+      "studentRequired": "Select a student."
+    }
   }
 }
